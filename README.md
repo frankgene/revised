@@ -116,7 +116,7 @@ Revised 中有两类登录账号，以及一类不通过网页登录的服务器
 
 **本节及后续运维内容只面向服务器部署人员。**
 
-下载链接 `https://bioinfor.imu.edu.cn/biocloud/downloads/revised-ubuntu-x64.zip`。
+下载链接 `https://bioinfor.imu.edu.cn/biocloud/downloads/revised-ubuntu-x64.tar.gz`。
 本项目前端已构建到 `dist/`，Node.js、生产依赖和静态资源均已内置，因此不要在此目录执行 `npm install`、`npm run dev` 或 `npm run build`。
 
 ### 运行环境
@@ -130,7 +130,7 @@ Revised 中有两类登录账号，以及一类不通过网页登录的服务器
 ### 全新安装
 
 ```bash
-unzip revised-ubuntu-x64.zip
+tar -xzvf revised-ubuntu-x64.tar.gz
 cd revised
 cp revised.env.example revised.env
 ```
