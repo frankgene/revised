@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd -- "$(dirname -- "$0")"
+case "${1:-help}" in
+  -h|--help|help)
+    printf '%s\n' 'Revised · 论文返修协作' \
+      '  ./revised init     首次初始化管理员和数据目录' \
+      '  ./revised start    后台启动' \
+      '  ./revised status   查看运行状态' \
+      '  ./revised stop     安全停止' \
+      '  ./revised restart  重启服务' \
+      '  ./revised run      前台运行，供 systemd 使用' \
+      '  ./revised logs     查看最近 80 行后台日志' \
+      '配置文件为 revised.env，使用说明见 README.md'
+    exit 0 ;;
+  init|start|status|stop|restart|run|logs) ;;
+  *) echo '未知命令。运行 ./revised help 查看用法。' >&2; exit 2 ;;
+esac
+if [[ $(uname -m) != "$(<runtime/architecture)" ]]; then
+  echo "运行包与当前 CPU 架构 $(uname -m) 不匹配，请更换 Ubuntu 安装包。" >&2
+  exit 1
+fi
+if [[ $1 == init ]]; then
+  if [[ -z ${WORKSPACE_ADMIN_NAME:-} ]]; then
+    read -r -p '管理员姓名  ' WORKSPACE_ADMIN_NAME
+  fi
+  if [[ -z ${WORKSPACE_ADMIN_PASSWORD:-} ]]; then
+    read -r -s -p '初始密码（至少 6 位）  ' WORKSPACE_ADMIN_PASSWORD
+    echo
+    read -r -s -p '再次输入密码  ' confirm
+    echo
+    if [[ $WORKSPACE_ADMIN_PASSWORD != "$confirm" ]]; then
+      echo '两次输入的密码不一致。' >&2
+      exit 1
+    fi
+    unset confirm
+  fi
+  export WORKSPACE_ADMIN_NAME WORKSPACE_ADMIN_PASSWORD
+else
+  unset WORKSPACE_ADMIN_NAME WORKSPACE_ADMIN_PASSWORD
+fi
+exec ./runtime/bin/node ./ops/control.mjs "$1"
